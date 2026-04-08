@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Net Booking - Weekend Slots</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body class="bg-light">
+
+<div class="container py-5">
+    <div class="d-flex justify-content-end mb-4">
+        {% if user.is_authenticated %}
+            <div class="align-self-center me-3">
+                Welcome, <strong>{{ user.username }}</strong>!
+            </div>
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Login to Book</a>
+        {% endif %}
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    
+                    <div class="alert alert-success border-0 shadow-sm mb-4">
+                        <h5 class="alert-heading text-success">🟢 Live Players on Net</h5>
+                        <ul class="list-unstyled mb-0 mt-2">
+                            {% for booking in live_bookings %}
+                                <li>🏏 <strong>{{ booking.player.username }}</strong> is on {{ booking.net.name }}</li>
+                            {% empty %}
+                                <li class="text-muted">No players currently on nets.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <h2 class="h4 mb-1">🏏 Net Slot Booking</h2>
+                    <p class="text-muted small mb-4">Max 13 Players | Weekend Access Only</p>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Select Net</label>
+                            <select name="net" class="form-select" required>
+                                <option value="">-- Choose Net --</option>
+                                {% for net in nets %}
+                                    <option value="{{ net.id }}">{{ net.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Date (Weekends Only)</label>
+                            <input type="text" id="date_picker" name="date" class="form-control" placeholder="Select a Saturday or Sunday" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label fw-bold">Entry Time</label>
+                                <input type="time" name="start_time" class="form-control" required>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label fw-bold">Exit Time</label>
+                                <input type="time" name="end_time" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 mt-3">Book Slot Now</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    flatpickr("#date_picker", {
+        dateFormat: "Y-m-d",
+        minDate: "today",
+        disable: [
+            function(date) {
+                // Disable Mon(1) - Fri(5)
+                return (date.getDay() >= 1 && date.getDay() <= 5);
+            }
+        ]
+    });
+</script>
+
+</body>
+</html>
