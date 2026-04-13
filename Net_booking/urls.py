@@ -22,4 +22,4 @@ urlpatterns = [
     # Add this line below to enable login/logout/password logic
     path('accounts/', include('django.contrib.auth.urls')), 
     path('', include('bookings.urls')),
-]
+] 
